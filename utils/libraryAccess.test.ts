@@ -27,4 +27,14 @@ describe('isLibraryRouteAllowed', () => {
     expect(isLibraryRouteAllowed('/library/content', contentOnly)).toBe(true);
     expect(isLibraryRouteAllowed('/library/class', contentOnly)).toBe(false);
   });
+
+  it('leaves non-library paths alone, so Resources tiles like Cutoffs stay', () => {
+    expect(isLibraryRouteAllowed('/cutoffs', physicalCentre)).toBe(true);
+    expect(isLibraryRouteAllowed('/mentorship', physicalCentre)).toBe(true);
+  });
+
+  it('matches tile hrefs that carry a query string', () => {
+    expect(isLibraryRouteAllowed('/library/content?course=JEE Content', physicalCentre)).toBe(false);
+    expect(isLibraryRouteAllowed('/library/content?course=JEE Content', contentOnly)).toBe(true);
+  });
 });
