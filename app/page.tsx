@@ -15,6 +15,7 @@ import { MIXPANEL_EVENT } from "@/constants/config";
 import { IoIosArrowDown as ExpandIcon, IoIosArrowUp as CollapseIcon, IoIosArrowForward } from 'react-icons/io';
 import { buildGurukulSessionUrl } from "@/utils/portalLinks";
 import { buildResourceTiles } from "@/config/mentorshipSupport";
+import { isLibraryRouteAllowed } from "@/utils/libraryAccess";
 
 export default function Home() {
   const { loggedIn, userId, groupConfig, isLoading: authLoading } = useAuth();
@@ -433,14 +434,14 @@ export default function Home() {
     return (<svg {...common}><path d="M10 6h10M10 12h10M10 18h10" /><path d="M4 6h1M4 12h1M4 18h1" /></svg>);
   };
 
-  // Programs that have the library switched off (e.g. physical centres) must
-  // not reach it through a Resources tile either, such as the chapter
-  // priority list, which links into /library/content.
-  const libraryHidden = groupConfig.showLibraryTab === false || groupConfig.showContentLibrary === false;
+  // A tile shows only if its page would open: the same rule the library
+  // routes enforce (app/library/layout.tsx), so e.g. physical centres never
+  // see the chapter priority list, and a class-only program keeps its class
+  // tiles.
   const visibleResources = buildResourceTiles(
     groupConfig,
     (groupConfig.resources ?? []).filter(
-      (tile) => !(libraryHidden && !tile.external && tile.href.startsWith('/library'))
+      (tile) => tile.external || isLibraryRouteAllowed(tile.href, groupConfig)
     )
   );
 
