@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ResourceTile } from '@/app/types';
-import { buildResourceTiles, defaultMentorshipGrade, isMentorshipEnabled, MENTORSHIP_GRADES } from './mentorshipSupport';
+import { buildResourceTiles, defaultMentorshipGrade, isMentorshipEnabled, MENTORSHIP_GRADES, ownMentorshipGrade } from './mentorshipSupport';
 
 const handbook: ResourceTile = { title: 'Student Handbook', subtitle: 'Rules, schedule and FAQs', href: 'https://example.org/handbook', external: true, icon: 'book' };
 const futures: ResourceTile = { title: 'Futures Tool', href: 'https://example.org/futures', external: true, icon: 'compass' };
@@ -56,5 +56,15 @@ describe('defaultMentorshipGrade', () => {
 
     it('labels the options the way students describe themselves', () => {
         expect(MENTORSHIP_GRADES.map((g) => g.label)).toEqual(['Class 12', 'Dropper']);
+    });
+});
+
+describe('ownMentorshipGrade', () => {
+    it('places Class 12 students and droppers, and nobody else', () => {
+        expect(ownMentorshipGrade(4)).toBe(12);
+        expect(ownMentorshipGrade(5)).toBe(13);
+        expect(ownMentorshipGrade(3)).toBeNull();
+        expect(ownMentorshipGrade(undefined)).toBeNull();
+        expect(ownMentorshipGrade(null)).toBeNull();
     });
 });
