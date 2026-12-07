@@ -14,6 +14,8 @@ import { MixpanelTracking } from "@/services/mixpanel";
 import { MIXPANEL_EVENT } from "@/constants/config";
 import { IoIosArrowDown as ExpandIcon, IoIosArrowUp as CollapseIcon, IoIosArrowForward } from 'react-icons/io';
 import { buildGurukulSessionUrl } from "@/utils/portalLinks";
+import { buildResourceTiles } from "@/config/mentorshipSupport";
+import { isLibraryRouteAllowed } from "@/utils/libraryAccess";
 
 export default function Home() {
   const { loggedIn, userId, groupConfig, isLoading: authLoading } = useAuth();
@@ -423,18 +425,24 @@ export default function Home() {
     if (icon === "target") {
       return (<svg {...common}><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" fill="currentColor" /></svg>);
     }
+    if (icon === "mentor") {
+      return (<svg {...common}><circle cx="9" cy="8" r="3.2" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" /><circle cx="17" cy="9.5" r="2.4" /><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5" /></svg>);
+    }
     if (icon === "book") {
       return (<svg {...common}><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 21V5" /><path d="M9 8h6" /></svg>);
     }
     return (<svg {...common}><path d="M10 6h10M10 12h10M10 18h10" /><path d="M4 6h1M4 12h1M4 18h1" /></svg>);
   };
 
-  // Programs that have the library switched off (e.g. physical centres) must
-  // not reach it through a Resources tile either, such as the chapter
-  // priority list, which links into /library/content.
-  const libraryHidden = groupConfig.showLibraryTab === false || groupConfig.showContentLibrary === false;
-  const visibleResources = (groupConfig.resources ?? []).filter(
-    (tile) => !(libraryHidden && !tile.external && tile.href.startsWith('/library'))
+  // A tile shows only if its page would open: the same rule the library
+  // routes enforce (app/library/layout.tsx), so e.g. physical centres never
+  // see the chapter priority list, and a class-only program keeps its class
+  // tiles.
+  const visibleResources = buildResourceTiles(
+    groupConfig,
+    (groupConfig.resources ?? []).filter(
+      (tile) => tile.external || isLibraryRouteAllowed(tile.href, groupConfig)
+    )
   );
 
   const renderResources = (resources: ResourceTile[]) => (
@@ -446,7 +454,14 @@ export default function Home() {
               {resourceTileIcon(tile.icon)}
             </span>
             <span className="flex-grow flex flex-col gap-0.5">
-              <span className="text-[15px] font-semibold text-ink">{tile.title}</span>
+              <span className="text-[15px] font-semibold text-ink">
+                {tile.title}
+                {tile.badge && (
+                  <span className="ml-1.5 hidden sm:inline-block align-middle rounded-full bg-primary-soft text-primary text-[10px] font-bold px-2 py-0.5">
+                    {tile.badge}
+                  </span>
+                )}
+              </span>
               {tile.subtitle && <span className="text-[12.5px] text-slate-500">{tile.subtitle}</span>}
             </span>
             <IoIosArrowForward className="w-4 h-4 text-slate-500" />
@@ -486,6 +501,14 @@ export default function Home() {
       fetchData();
     }
   }, [loggedIn, userId, authLoading]);
+
+  // "Back to Resources" links to /#resources. The section only exists once
+  // today's sessions have loaded, so the browser's own jump to the anchor
+  // finds nothing; scroll there ourselves when it appears.
+  useEffect(() => {
+    if (isLoading || authLoading || window.location.hash !== "#resources") return;
+    document.getElementById("resources")?.scrollIntoView({ block: "start" });
+  }, [isLoading, authLoading]);
 
   const { forms, tests, practiceTests, homework } = filterAndSortTests(quizzes);
 
@@ -528,12 +551,12 @@ export default function Home() {
   return (
     <>
       {(isLoading || authLoading) ? (
-        <div className="max-w-xl mx-auto lg:max-w-none">
+        <div className="mx-auto lg:max-w-none">
           <TopBar />
           <Loading />
         </div>
       ) : (
-        <main className="min-h-screen max-w-xl mx-auto md:mx-auto bg-heading lg:max-w-none lg:bg-transparent">
+        <main className="min-h-screen mx-auto bg-heading lg:max-w-none lg:bg-transparent">
           <TopBar />
           {/* Below `lg` this is a no-op and the phone column is unchanged;
               above it, the day sits in one left-aligned reading column. */}
@@ -550,8 +573,8 @@ export default function Home() {
                   message, so students never see "no more forms" on a normal day. */}
               {groupConfig.showForms && forms.length > 0 && renderTestSection("Forms", forms)}
               {groupConfig.showTests && renderTestSection(groupConfig.testsSectionTitle || "Tests", tests)}
-              {groupConfig.showResources && visibleResources.length > 0 && (
-                <div>
+              {visibleResources.length > 0 && (
+                <div id="resources" className="scroll-mt-24">
                   <SectionHeading>Resources</SectionHeading>
                   {renderResources(visibleResources)}
                 </div>
