@@ -10,6 +10,7 @@ import { useAuth } from "@/services/AuthContext";
 import {
     defaultMentorshipGrade,
     isMentorshipEnabled,
+    ownMentorshipGrade,
     MENTORSHIP_EYEBROW,
     MENTORSHIP_GRADES,
     MENTORSHIP_INTRO,
@@ -30,9 +31,11 @@ export default function MentorshipPage() {
     const { loggedIn, isLoading: authLoading, groupConfig, studentGradeId } = useAuth();
     const router = useRouter();
     const enabled = isMentorshipEnabled(groupConfig);
-    // Until the student picks, show their own option (droppers see Dropper).
+    // A student whose grade we know sees only their own section. Anyone else
+    // gets the switch, opening on Class 12 until they pick.
+    const ownGrade = ownMentorshipGrade(studentGradeId);
     const [picked, setPicked] = useState<MentorshipGrade | null>(null);
-    const grade = picked ?? defaultMentorshipGrade(studentGradeId);
+    const grade = ownGrade ?? picked ?? defaultMentorshipGrade(studentGradeId);
 
     useEffect(() => {
         if (authLoading || !loggedIn) return;
@@ -79,36 +82,53 @@ export default function MentorshipPage() {
                     <p className="text-sm text-slate-600 leading-relaxed max-w-3xl mt-2">{MENTORSHIP_INTRO}</p>
                 </section>
 
-                <div className="flex items-center gap-3.5 font-bold text-ink mt-4 mb-3.5">
-                    Choose your grade
-                    <span aria-hidden className="flex-1 h-px bg-line" />
-                </div>
+                {ownGrade !== null ? (
+                    <div className="flex items-center gap-3.5 font-bold text-ink mt-4 mb-3.5">
+                        <span>
+                            {content.label}
+                            <small className="ml-2 text-xs font-normal text-slate-500">{content.caption}</small>
+                        </span>
+                        <span aria-hidden className="flex-1 h-px bg-line" />
+                    </div>
+                ) : (
+                    <>
+                        <div className="flex items-center gap-3.5 font-bold text-ink mt-4 mb-3.5">
+                            Choose your grade
+                            <span aria-hidden className="flex-1 h-px bg-line" />
+                        </div>
 
-                <div className="flex gap-2 lg:gap-3 mb-5" role="tablist" aria-label="Mentorship information by grade">
-                    {MENTORSHIP_GRADES.map((entry) => {
-                        const active = entry.grade === grade;
-                        return (
-                            <button
-                                key={entry.grade}
-                                type="button"
-                                role="tab"
-                                id={`grade${entry.grade}Tab`}
-                                aria-selected={active}
-                                aria-controls={`grade${entry.grade}`}
-                                onClick={() => selectGrade(entry.grade)}
-                                className={`flex-1 border rounded-[11px] px-3 py-3 lg:px-4 lg:py-4 text-left transition-colors ${active
-                                    ? "bg-primary-soft border-primary ring-2 ring-primary/15 text-primary-dark"
-                                    : "bg-white border-line text-ink hover:border-primary"
-                                    }`}
-                            >
-                                <strong className="block text-sm">{entry.label}</strong>
-                                <small className={`block text-[11px] sm:text-xs mt-1 ${active ? "text-primary-dark/80" : "text-slate-500"}`}>{entry.caption}</small>
-                            </button>
-                        );
-                    })}
-                </div>
+                        <div className="flex gap-2 lg:gap-3 mb-5" role="tablist" aria-label="Mentorship information by grade">
+                            {MENTORSHIP_GRADES.map((entry) => {
+                                const active = entry.grade === grade;
+                                return (
+                                    <button
+                                        key={entry.grade}
+                                        type="button"
+                                        role="tab"
+                                        id={`grade${entry.grade}Tab`}
+                                        aria-selected={active}
+                                        aria-controls={`grade${entry.grade}`}
+                                        onClick={() => selectGrade(entry.grade)}
+                                        className={`flex-1 border rounded-[11px] px-3 py-3 lg:px-4 lg:py-4 text-left transition-colors ${active
+                                            ? "bg-primary-soft border-primary ring-2 ring-primary/15 text-primary-dark"
+                                            : "bg-white border-line text-ink hover:border-primary"
+                                            }`}
+                                    >
+                                        <strong className="block text-sm">{entry.label}</strong>
+                                        <small className={`block text-[11px] sm:text-xs mt-1 ${active ? "text-primary-dark/80" : "text-slate-500"}`}>{entry.caption}</small>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </>
+                )}
 
-                <div role="tabpanel" id={`grade${content.grade}`} aria-labelledby={`grade${content.grade}Tab`}>
+                <div
+                    {...(ownGrade === null
+                        ? { role: "tabpanel", "aria-labelledby": `grade${content.grade}Tab` }
+                        : {})}
+                    id={`grade${content.grade}`}
+                >
                     <section className="my-5">
                         <h3 className="text-base font-bold text-ink mb-3">How your mentor can help</h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

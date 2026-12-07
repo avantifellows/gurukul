@@ -97,11 +97,24 @@ export const MENTORSHIP_GRADES: MentorshipGradeContent[] = [
 
 // db-service grade ids: 4 is grade 12, 5 is a dropper (internally grade 13).
 // Same on prod and staging.
+const GRADE_12_ID = 4;
 const DROPPER_GRADE_ID = 5;
+
+/**
+ * The one option that applies to this student, or null when their grade is not
+ * recorded (or is neither Class 12 nor Dropper). Sanghamitra, 4 Dec 2026: a
+ * student whose grade we know sees only their own section, with no switch; a
+ * student we cannot place still gets both, as before.
+ */
+export const ownMentorshipGrade = (gradeId?: number | null): MentorshipGrade | null => {
+    if (gradeId === GRADE_12_ID) return 12;
+    if (gradeId === DROPPER_GRADE_ID) return 13;
+    return null;
+};
 
 /** The option a student should see first: their own, else Class 12. */
 export const defaultMentorshipGrade = (gradeId?: number | null): MentorshipGrade =>
-    gradeId === DROPPER_GRADE_ID ? 13 : 12;
+    ownMentorshipGrade(gradeId) ?? 12;
 
 export const isMentorshipEnabled = (config: Pick<GroupConfig, "showMentorshipSupport">): boolean =>
     config.showMentorshipSupport === true;
