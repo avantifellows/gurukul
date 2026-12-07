@@ -12,6 +12,7 @@ import type { GroupConfig, ResourceTile } from "@/app/types";
 
 export const MENTORSHIP_PATH = "/mentorship";
 
+/** The home-screen banner that opens the Mentorship Support page. */
 export const MENTORSHIP_TILE: ResourceTile = {
     title: "Mentorship Support",
     subtitle: "Know how your mentor can support you",
@@ -120,14 +121,12 @@ export const isMentorshipEnabled = (config: Pick<GroupConfig, "showMentorshipSup
     config.showMentorshipSupport === true;
 
 /**
- * The homepage Resources tiles for a program. Programs without the mentorship
- * switch get exactly the tiles they had before (and none when the section is
- * off); programs with it get the Mentorship tile as the last tile.
+ * The homepage Resources tiles for a program. Mentorship Support is not one of
+ * them: Sanghamitra, 7 Dec 2026, moved it to a banner at the top of the home
+ * screen (above Live Tests), so the Resources list is exactly the program's own
+ * tiles, and none when the section is off.
  */
 export const buildResourceTiles = (
     config: Pick<GroupConfig, "showResources" | "showMentorshipSupport">,
     resources: ResourceTile[]
-): ResourceTile[] => [
-    ...(config.showResources ? resources : []),
-    ...(isMentorshipEnabled(config) ? [MENTORSHIP_TILE] : []),
-];
+): ResourceTile[] => (config.showResources ? resources : []);
