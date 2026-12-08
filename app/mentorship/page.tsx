@@ -82,7 +82,12 @@ export default function MentorshipPage() {
                     <p className="text-sm text-slate-600 leading-relaxed max-w-3xl mt-2">{MENTORSHIP_INTRO}</p>
                 </section>
 
-                {ownGrade === null && (
+                {ownGrade !== null ? (
+                    <div className="flex items-center gap-3.5 font-bold text-ink mt-4 mb-3.5">
+                        <small className="text-xs font-normal text-slate-500">{content.caption}</small>
+                        <span aria-hidden className="flex-1 h-px bg-line" />
+                    </div>
+                ) : (
                     <>
                         <div className="flex items-center gap-3.5 font-bold text-ink mt-4 mb-3.5">
                             Choose your grade
