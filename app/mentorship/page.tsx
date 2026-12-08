@@ -84,10 +84,7 @@ export default function MentorshipPage() {
 
                 {ownGrade !== null ? (
                     <div className="flex items-center gap-3.5 font-bold text-ink mt-4 mb-3.5">
-                        <span>
-                            {content.label}
-                            <small className="ml-2 text-xs font-normal text-slate-500">{content.caption}</small>
-                        </span>
+                        <small className="text-xs font-normal text-slate-500">{content.caption}</small>
                         <span aria-hidden className="flex-1 h-px bg-line" />
                     </div>
                 ) : (
