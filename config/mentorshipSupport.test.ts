@@ -12,19 +12,10 @@ describe('buildResourceTiles', () => {
         expect(buildResourceTiles({}, [futures])).toEqual([]);
     });
 
-    it('treats anything but true as off', () => {
-        expect(buildResourceTiles({ showResources: true, showMentorshipSupport: false }, [handbook])).toEqual([handbook]);
-    });
-
-    it('adds Mentorship Support as the last tile for the switched-on program', () => {
-        const tiles = buildResourceTiles({ showResources: true, showMentorshipSupport: true }, [futures, handbook]);
-        expect(tiles.map((t) => t.title)).toEqual(['Futures Tool', 'Student Handbook', 'Mentorship Support']);
-        expect(tiles[2]).toMatchObject({ href: '/mentorship', badge: 'For your program', subtitle: 'Know how your mentor can support you' });
-    });
-
-    it('still shows the tile when the program has no other resources', () => {
-        expect(buildResourceTiles({ showResources: false, showMentorshipSupport: true }, [handbook]).map((t) => t.title))
-            .toEqual(['Mentorship Support']);
+    it('never adds Mentorship Support to Resources; it is a banner now', () => {
+        expect(buildResourceTiles({ showResources: true, showMentorshipSupport: true }, [futures, handbook]).map((t) => t.title))
+            .toEqual(['Futures Tool', 'Student Handbook']);
+        expect(buildResourceTiles({ showResources: false, showMentorshipSupport: true }, [handbook])).toEqual([]);
     });
 });
 

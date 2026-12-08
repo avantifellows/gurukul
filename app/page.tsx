@@ -14,7 +14,7 @@ import { MixpanelTracking } from "@/services/mixpanel";
 import { MIXPANEL_EVENT } from "@/constants/config";
 import { IoIosArrowDown as ExpandIcon, IoIosArrowUp as CollapseIcon, IoIosArrowForward } from 'react-icons/io';
 import { buildGurukulSessionUrl } from "@/utils/portalLinks";
-import { buildResourceTiles } from "@/config/mentorshipSupport";
+import { buildResourceTiles, isMentorshipEnabled, MENTORSHIP_TILE } from "@/config/mentorshipSupport";
 import { isLibraryRouteAllowed } from "@/utils/libraryAccess";
 
 export default function Home() {
@@ -478,6 +478,30 @@ export default function Home() {
     </div>
   );
 
+  // Mentorship Support banner: the first thing on the home screen, above Live
+  // Classes and Live Tests, for programs with the switch on (Sanghamitra,
+  // 7 Dec 2026). It replaced the tile at the end of Resources.
+  const renderMentorshipBanner = () => (
+    <Link
+      href={MENTORSHIP_TILE.href}
+      prefetch={false}
+      onClick={() => MixpanelTracking.getInstance().trackEvent(MIXPANEL_EVENT.SELECTED_RESOURCE, { resource: MENTORSHIP_TILE.title })}
+      className="mx-5 mt-4 px-4 py-4 rounded-xl bg-primary text-white flex items-center gap-3.5 shadow-sm lg:mx-0 lg:mt-6 lg:px-5 lg:hover:bg-primary-dark lg:transition-colors"
+    >
+      <span className="w-11 h-11 flex-shrink-0 rounded-[10px] bg-white/15 flex items-center justify-center">
+        {resourceTileIcon(MENTORSHIP_TILE.icon)}
+      </span>
+      <span className="flex-grow flex flex-col gap-0.5">
+        {MENTORSHIP_TILE.badge && (
+          <span className="text-[10px] font-bold uppercase tracking-wide text-white/80">{MENTORSHIP_TILE.badge}</span>
+        )}
+        <span className="text-base font-semibold">{MENTORSHIP_TILE.title}</span>
+        <span className="text-[12.5px] text-white/85">{MENTORSHIP_TILE.subtitle}</span>
+      </span>
+      <IoIosArrowForward className="w-5 h-5 flex-shrink-0" />
+    </Link>
+  );
+
   function MessageDisplay({ message }: MessageDisplayProps) {
     return <p className={infoMessageClass}>{message}</p>;
   }
@@ -561,6 +585,7 @@ export default function Home() {
           {/* Below `lg` this is a no-op and the phone column is unchanged;
               above it, the day sits in one left-aligned reading column. */}
           <div className="lg:mx-auto lg:max-w-6xl lg:px-10 lg:pb-16">
+            {isMentorshipEnabled(groupConfig) && renderMentorshipBanner()}
             {groupConfig.showLiveClasses && (
               <div>
                 <SectionHeading>Live Classes</SectionHeading>
