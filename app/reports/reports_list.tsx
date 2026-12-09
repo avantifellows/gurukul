@@ -8,16 +8,17 @@ import { MIXPANEL_EVENT } from "@/constants/config";
 import { formatDate } from "@/utils/dateUtils";
 import { buildReportLink } from "@/utils/resourceUtils";
 import { useAuth } from "@/services/AuthContext";
+import { showCumulativeReportCard } from "@/utils/cumulativeReport";
 
 // The cumulative report sums a student's last 2-3 big tests (AIAT, major,
-// full-syllabus). Reporting shows a simple "not yet" page to anyone with fewer
-// than 2, so the card only needs a cheap guard here.
+// full-syllabus). Reporting's listing says whether one exists; see
+// showCumulativeReportCard.
 const REPORTS_PUBLIC_URL =
     process.env.NEXT_PUBLIC_AF_REPORTS_URL || "https://reports.avantifellows.org";
 const CUMULATIVE_REPORT_LINK = buildReportLink(`${REPORTS_PUBLIC_URL}/reports/cumulative_report`);
 
 export default function ReportsList({ userId }: ReportsListProps) {
-    const [responseData, setResponseData] = useState<{ reports: Report[] } | null>(null);
+    const [responseData, setResponseData] = useState<{ reports: Report[]; has_cumulative_report?: boolean } | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const { groupConfig } = useAuth();
 
@@ -70,7 +71,7 @@ export default function ReportsList({ userId }: ReportsListProps) {
         <div className="grid grid-cols-1 gap-4 pb-40 lg:gap-0 lg:pb-0">
             {responseData.reports.length > 0 ? (
                 <>
-                    {responseData.reports.length >= 2 && (
+                    {showCumulativeReportCard(responseData) && (
                         <Link href={CUMULATIVE_REPORT_LINK} prefetch={false} target="_blank" className="bg-card rounded-lg shadow-lg mx-4 relative flex items-center my-1 py-4 md:my-2 border-2 border-primary lg:mx-0 lg:my-0 lg:mb-5 lg:pr-6 lg:justify-between lg:bg-white lg:rounded-xl lg:shadow-none lg:hover:bg-heading lg:transition-colors group">
                             <div className="text-left mx-6 md:mx-8 lg:ml-7 lg:mr-0">
                                 <p className="text-sm md:text-base font-semibold text-primary lg:text-[15px]">Your progress across big tests</p>
