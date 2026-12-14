@@ -326,6 +326,10 @@ export interface GroupConfig {
   // Mentorship Support tile + /mentorship page (Voucher / Blended Program
   // only). Off unless the program's config sets it to true.
   showMentorshipSupport?: boolean;
+  // Reports page "My progress" tab: the cumulative report across a student's
+  // last big tests, drawn in Gurukul. Physical and blended programs only for
+  // now, so off unless the program's config sets it to true.
+  showCumulativeReport?: boolean;
 }
 
 export type GroupConfigurations = {
@@ -435,3 +439,83 @@ export interface CutoffStatement {
   // screen does not render it; tests assert on it.
   reachedIndex: number;
 }
+
+/**
+ * The cumulative report as reporting returns it from
+ * /reports/cumulative_report/{user_id}?format=json. The same data reporting's
+ * own page is drawn from; numbers arrive already formatted where reporting
+ * prints them (marks like "49.5").
+ */
+export interface CumulativeChartColumn {
+  label: string;
+  marks: string | null;
+  pct: number;
+  last: boolean;
+}
+
+export interface CumulativeChart {
+  name: string;
+  out_of: string;
+  cols: CumulativeChartColumn[];
+  total: boolean;
+  change_from: string;
+  change_cls: "up" | "down" | "";
+  change_text: string;
+}
+
+export interface CumulativeQuestionRow {
+  label: string;
+  missing?: boolean;
+  r?: number;
+  w?: number;
+  s?: number;
+  n?: number;
+  tried?: number;
+  // Share of this subject's questions: right, wrong, skipped (0-100).
+  pr?: number;
+  pw?: number;
+  ps?: number;
+}
+
+export interface CumulativeChapterRow {
+  name: string;
+  priority: string | null;
+  q: number;
+  r: number;
+  w: number;
+  s: number;
+}
+
+export interface CumulativeTodoItem {
+  subject: string;
+  title: string;
+  verb: string;
+  note: string;
+  chapters: { name: string; detail: string }[];
+}
+
+export interface CumulativeReport {
+  student_name: string;
+  school: string;
+  grade: string;
+  exam: string;
+  is_neet: boolean;
+  num_tests: number;
+  months: string;
+  tests: { label: string; name: string; date: string }[];
+  paper_line: string;
+  charts: CumulativeChart[];
+  part2: { name: string; rows: CumulativeQuestionRow[]; comment: string }[];
+  show_all_chapters: boolean;
+  chapter_tables: {
+    subject: string;
+    rows: CumulativeChapterRow[];
+    total: { q: number; r: number; w: number; s: number };
+  }[];
+  todo: CumulativeTodoItem[];
+  as_of: string;
+}
+
+export type CumulativeReportResponse =
+  | { has_report: true; report: CumulativeReport }
+  | { has_report: false; tests_taken: number; tests_needed: number };

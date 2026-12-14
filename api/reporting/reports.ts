@@ -3,6 +3,7 @@
 import { api } from "@/services/url";
 import getFetchConfig from "../fetchConfig";
 import { requireSession } from "@/api/auth/requireSession";
+import { CumulativeReportResponse } from "@/app/types";
 
 /**
  * Returns the signed-in user's own reports.
@@ -28,4 +29,21 @@ export async function getReports(_userId?: string) {
     } catch (error) {
         throw error;
     }
+}
+
+/**
+ * The signed-in user's cumulative report (their last big tests together), as
+ * data for the Reports page "My progress" tab. Like getReports, the user id
+ * comes from the verified session only.
+ */
+export async function getCumulativeReport(): Promise<CumulativeReportResponse> {
+    const { userId } = await requireSession();
+    const apiKey = process.env.AF_REPORTS_DB_API_KEY;
+    const url = `${api.reports.baseUrl}${api.reports.cumulative_report}${encodeURIComponent(userId)}?format=json`;
+
+    const response = await fetch(url, getFetchConfig(apiKey!));
+    if (!response.ok) {
+        throw new Error(`Error fetching cumulative report: ${response.statusText}`);
+    }
+    return response.json();
 }

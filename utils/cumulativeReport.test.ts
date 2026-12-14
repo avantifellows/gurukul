@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { showCumulativeReportCard } from './cumulativeReport';
+import { initialReportsTab, isProgressTabEnabled } from './cumulativeReport';
 
-describe('showCumulativeReportCard', () => {
-    it('follows reporting when it says whether a cumulative report exists', () => {
-        expect(showCumulativeReportCard({ reports: [{}, {}, {}], has_cumulative_report: false })).toBe(false);
-        expect(showCumulativeReportCard({ reports: [{}, {}], has_cumulative_report: true })).toBe(true);
+describe('isProgressTabEnabled', () => {
+    it('is on only when the program config sets showCumulativeReport', () => {
+        expect(isProgressTabEnabled({ showCumulativeReport: true })).toBe(true);
+        expect(isProgressTabEnabled({ showCumulativeReport: false })).toBe(false);
+        expect(isProgressTabEnabled({})).toBe(false);
     });
+});
 
-    it('falls back to 2 or more reports when reporting does not send the flag', () => {
-        expect(showCumulativeReportCard({ reports: [{}, {}] })).toBe(true);
-        expect(showCumulativeReportCard({ reports: [{}] })).toBe(false);
-        expect(showCumulativeReportCard({})).toBe(false);
+describe('initialReportsTab', () => {
+    it('opens My progress unless the link asks for the tests', () => {
+        expect(initialReportsTab('')).toBe('progress');
+        expect(initialReportsTab(undefined)).toBe('progress');
+        expect(initialReportsTab('#progress')).toBe('progress');
+        expect(initialReportsTab('#tests')).toBe('tests');
+        expect(initialReportsTab('#other')).toBe('progress');
     });
 });
