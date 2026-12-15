@@ -171,18 +171,18 @@ function ProgressReportView({ r }: { r: CumulativeReport }) {
                             <table className="w-full text-sm">
                                 <thead className="bg-surface text-xs text-slate-600">
                                     <tr>
-                                        <th className="px-3 py-2 text-left font-semibold">Chapter</th>
-                                        {r.show_all_chapters && <th className="px-3 py-2 text-left font-semibold">Priority</th>}
-                                        <th className="px-3 py-2 text-right font-semibold">Qs</th>
-                                        <th className="px-3 py-2 text-right font-semibold">Right</th>
-                                        <th className="px-3 py-2 text-right font-semibold">Wrong</th>
-                                        <th className="px-3 py-2 text-right font-semibold">Skip</th>
+                                        <th className="px-2 py-2 sm:px-3 text-left font-semibold">Chapter</th>
+                                        {r.show_all_chapters && <th className="px-2 py-2 sm:px-3 text-left font-semibold">Priority</th>}
+                                        <th className="px-2 py-2 sm:px-3 text-right font-semibold">Qs</th>
+                                        <th className="px-2 py-2 sm:px-3 text-right font-semibold">Right</th>
+                                        <th className="px-2 py-2 sm:px-3 text-right font-semibold">Wrong</th>
+                                        <th className="px-2 py-2 sm:px-3 text-right font-semibold">Skip</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-line">
                                     {t.rows.length === 0 ? (
                                         <tr>
-                                            <td colSpan={r.show_all_chapters ? 6 : 5} className="px-3 py-2 text-slate-500">
+                                            <td colSpan={r.show_all_chapters ? 6 : 5} className="px-2 py-2 sm:px-3 text-slate-500">
                                                 No High priority chapters from this subject in these tests.
                                             </td>
                                         </tr>
@@ -190,21 +190,21 @@ function ProgressReportView({ r }: { r: CumulativeReport }) {
                                         <>
                                             {t.rows.map((c) => (
                                                 <tr key={c.name}>
-                                                    <td className="px-3 py-2">{c.name}</td>
-                                                    {r.show_all_chapters && <td className="px-3 py-2">{c.priority || "—"}</td>}
-                                                    <td className="px-3 py-2 text-right">{c.q}</td>
-                                                    <td className="px-3 py-2 text-right">{c.r}</td>
-                                                    <td className="px-3 py-2 text-right">{c.w}</td>
-                                                    <td className="px-3 py-2 text-right">{c.s}</td>
+                                                    <td className="px-2 py-2 sm:px-3">{c.name}</td>
+                                                    {r.show_all_chapters && <td className="px-2 py-2 sm:px-3">{c.priority || "—"}</td>}
+                                                    <td className="px-2 py-2 sm:px-3 text-right">{c.q}</td>
+                                                    <td className="px-2 py-2 sm:px-3 text-right">{c.r}</td>
+                                                    <td className="px-2 py-2 sm:px-3 text-right">{c.w}</td>
+                                                    <td className="px-2 py-2 sm:px-3 text-right">{c.s}</td>
                                                 </tr>
                                             ))}
                                             <tr className="bg-primary-soft font-semibold">
-                                                <td className="px-3 py-2">Total</td>
+                                                <td className="px-2 py-2 sm:px-3">Total</td>
                                                 {r.show_all_chapters && <td />}
-                                                <td className="px-3 py-2 text-right">{t.total.q}</td>
-                                                <td className="px-3 py-2 text-right">{t.total.r}</td>
-                                                <td className="px-3 py-2 text-right">{t.total.w}</td>
-                                                <td className="px-3 py-2 text-right">{t.total.s}</td>
+                                                <td className="px-2 py-2 sm:px-3 text-right">{t.total.q}</td>
+                                                <td className="px-2 py-2 sm:px-3 text-right">{t.total.r}</td>
+                                                <td className="px-2 py-2 sm:px-3 text-right">{t.total.w}</td>
+                                                <td className="px-2 py-2 sm:px-3 text-right">{t.total.s}</td>
                                             </tr>
                                         </>
                                     )}
