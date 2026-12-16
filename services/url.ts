@@ -12,5 +12,6 @@ export const api = {
     reports: {
       baseUrl: process.env.AF_REPORTS_URL || '',
       student_reports: '/reports/student_reports/',
+      cumulative_report: '/reports/cumulative_report/',
     }
 }
