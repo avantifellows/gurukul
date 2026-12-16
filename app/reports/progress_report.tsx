@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getCumulativeReport } from "@/api/reporting/reports";
 import {
     CumulativeChart,
@@ -9,6 +9,7 @@ import {
     CumulativeTodoItem,
 } from "../types";
 import { buildReportLink } from "@/utils/resourceUtils";
+import { notReadyMessage, shouldOpenTestsFirst } from "@/utils/cumulativeReport";
 import { MixpanelTracking } from "@/services/mixpanel";
 import { MIXPANEL_EVENT } from "@/constants/config";
 
@@ -26,10 +27,16 @@ const PDF_LINK = buildReportLink(`${REPORTS_PUBLIC_URL}/reports/cumulative_repor
 export default function ProgressReport({ onShowTests }: { onShowTests: () => void }) {
     const [data, setData] = useState<CumulativeReportResponse | null>(null);
     const [failed, setFailed] = useState(false);
+    // Load once per mount; the latest handler is read when the answer arrives.
+    const showTests = useRef(onShowTests);
+    showTests.current = onShowTests;
 
     useEffect(() => {
         getCumulativeReport()
-            .then(setData)
+            .then((res) => {
+                setData(res);
+                if (shouldOpenTestsFirst(res, window.location.hash)) showTests.current();
+            })
             .catch(() => setFailed(true));
         MixpanelTracking.getInstance().trackEvent(MIXPANEL_EVENT.REPORTS_PAGE_VIEW, { page: "progress" });
     }, []);
@@ -168,21 +175,21 @@ function ProgressReportView({ r }: { r: CumulativeReport }) {
                     <div key={t.subject} className="mt-4">
                         <h4 className="mb-2 text-sm font-semibold">{t.subject}</h4>
                         <div className="overflow-x-auto rounded-lg border border-line">
-                            <table className="w-full text-sm">
+                            <table className="w-full text-xs sm:text-sm">
                                 <thead className="bg-surface text-xs text-slate-600">
                                     <tr>
                                         <th className="px-2 py-2 sm:px-3 text-left font-semibold">Chapter</th>
-                                        {r.show_all_chapters && <th className="px-2 py-2 sm:px-3 text-left font-semibold">Priority</th>}
-                                        <th className="px-2 py-2 sm:px-3 text-right font-semibold">Qs</th>
-                                        <th className="px-2 py-2 sm:px-3 text-right font-semibold">Right</th>
-                                        <th className="px-2 py-2 sm:px-3 text-right font-semibold">Wrong</th>
-                                        <th className="px-2 py-2 sm:px-3 text-right font-semibold">Skip</th>
+                                        {r.show_all_chapters && <th className="hidden px-2 py-2 sm:table-cell sm:px-3 text-left font-semibold">Priority</th>}
+                                        <th className="px-1.5 py-2 sm:px-3 text-right font-semibold">Qs</th>
+                                        <th className="px-1.5 py-2 sm:px-3 text-right font-semibold">Right</th>
+                                        <th className="px-1.5 py-2 sm:px-3 text-right font-semibold">Wrong</th>
+                                        <th className="px-1.5 py-2 sm:px-3 text-right font-semibold">Skip</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-line">
                                     {t.rows.length === 0 ? (
                                         <tr>
-                                            <td colSpan={r.show_all_chapters ? 6 : 5} className="px-2 py-2 sm:px-3 text-slate-500">
+                                            <td colSpan={6} className="px-2 py-2 sm:px-3 text-slate-500">
                                                 No High priority chapters from this subject in these tests.
                                             </td>
                                         </tr>
@@ -190,21 +197,27 @@ function ProgressReportView({ r }: { r: CumulativeReport }) {
                                         <>
                                             {t.rows.map((c) => (
                                                 <tr key={c.name}>
-                                                    <td className="px-2 py-2 sm:px-3">{c.name}</td>
-                                                    {r.show_all_chapters && <td className="px-2 py-2 sm:px-3">{c.priority || "—"}</td>}
-                                                    <td className="px-2 py-2 sm:px-3 text-right">{c.q}</td>
-                                                    <td className="px-2 py-2 sm:px-3 text-right">{c.r}</td>
-                                                    <td className="px-2 py-2 sm:px-3 text-right">{c.w}</td>
-                                                    <td className="px-2 py-2 sm:px-3 text-right">{c.s}</td>
+                                                    <td className="px-2 py-2 sm:px-3 hyphens-auto [overflow-wrap:anywhere]">
+                                                        {c.name}
+                                                        {/* On phones the Priority column is folded in under the name. */}
+                                                        {r.show_all_chapters && c.priority && (
+                                                            <span className="block text-[11px] text-slate-500 sm:hidden">{c.priority} priority</span>
+                                                        )}
+                                                    </td>
+                                                    {r.show_all_chapters && <td className="hidden px-2 py-2 sm:table-cell sm:px-3">{c.priority || "—"}</td>}
+                                                    <td className="px-1.5 py-2 sm:px-3 text-right">{c.q}</td>
+                                                    <td className="px-1.5 py-2 sm:px-3 text-right">{c.r}</td>
+                                                    <td className="px-1.5 py-2 sm:px-3 text-right">{c.w}</td>
+                                                    <td className="px-1.5 py-2 sm:px-3 text-right">{c.s}</td>
                                                 </tr>
                                             ))}
                                             <tr className="bg-primary-soft font-semibold">
                                                 <td className="px-2 py-2 sm:px-3">Total</td>
-                                                {r.show_all_chapters && <td />}
-                                                <td className="px-2 py-2 sm:px-3 text-right">{t.total.q}</td>
-                                                <td className="px-2 py-2 sm:px-3 text-right">{t.total.r}</td>
-                                                <td className="px-2 py-2 sm:px-3 text-right">{t.total.w}</td>
-                                                <td className="px-2 py-2 sm:px-3 text-right">{t.total.s}</td>
+                                                {r.show_all_chapters && <td className="hidden sm:table-cell" />}
+                                                <td className="px-1.5 py-2 sm:px-3 text-right">{t.total.q}</td>
+                                                <td className="px-1.5 py-2 sm:px-3 text-right">{t.total.r}</td>
+                                                <td className="px-1.5 py-2 sm:px-3 text-right">{t.total.w}</td>
+                                                <td className="px-1.5 py-2 sm:px-3 text-right">{t.total.s}</td>
                                             </tr>
                                         </>
                                     )}
@@ -306,10 +319,7 @@ function NotReady({ taken, needed, onShowTests }: { taken: number; needed: numbe
     return (
         <div className="mx-4 rounded-xl border border-line bg-white p-6 text-ink lg:mx-0">
             <h2 className="text-xl font-semibold">Your progress report is not ready yet</h2>
-            <p className="mt-2 text-sm text-slate-600">
-                It needs at least {needed} big tests (like AIAT). You have taken {taken} so far.
-                It will appear here after your next big test.
-            </p>
+            <p className="mt-2 text-sm text-slate-600">{notReadyMessage(taken, needed)}</p>
             <button
                 type="button"
                 onClick={onShowTests}

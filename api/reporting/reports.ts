@@ -41,9 +41,16 @@ export async function getCumulativeReport(): Promise<CumulativeReportResponse> {
     const apiKey = process.env.AF_REPORTS_DB_API_KEY;
     const url = `${api.reports.baseUrl}${api.reports.cumulative_report}${encodeURIComponent(userId)}?format=json`;
 
-    const response = await fetch(url, getFetchConfig(apiKey!));
+    // Not cached: a new test should show up as soon as reporting has it, and a
+    // bad answer (see below) must not stick around for the cache's 5 minutes.
+    const { next: _cache, ...config } = getFetchConfig(apiKey!);
+    const response = await fetch(url, { ...config, cache: "no-store" });
     if (!response.ok) {
         throw new Error(`Error fetching cumulative report: ${response.statusText}`);
+    }
+    // A reporting build without ?format=json answers 200 with the HTML page.
+    if (!response.headers.get("content-type")?.includes("application/json")) {
+        throw new Error("Cumulative report did not come back as JSON; is reporting up to date?");
     }
     return response.json();
 }
