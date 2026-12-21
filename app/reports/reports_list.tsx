@@ -10,7 +10,7 @@ import { buildReportLink } from "@/utils/resourceUtils";
 import { useAuth } from "@/services/AuthContext";
 import { showCumulativeReportCard } from "@/utils/cumulativeReport";
 
-// The cumulative report sums a student's last 2-3 big tests (AIAT, major,
+// The cumulative report covers a student's last 2-9 big tests (AIAT, major,
 // full-syllabus). Reporting's listing says whether one exists; see
 // showCumulativeReportCard.
 const REPORTS_PUBLIC_URL =
@@ -75,7 +75,7 @@ export default function ReportsList({ userId }: ReportsListProps) {
                         <Link href={CUMULATIVE_REPORT_LINK} prefetch={false} target="_blank" className="bg-card rounded-lg shadow-lg mx-4 relative flex items-center my-1 py-4 md:my-2 border-2 border-primary lg:mx-0 lg:my-0 lg:mb-5 lg:pr-6 lg:justify-between lg:bg-white lg:rounded-xl lg:shadow-none lg:hover:bg-heading lg:transition-colors group">
                             <div className="text-left mx-6 md:mx-8 lg:ml-7 lg:mr-0">
                                 <p className="text-sm md:text-base font-semibold text-primary lg:text-[15px]">Your progress across big tests</p>
-                                <p className="text-gray-700 text-sm md:text-base mt-1 lg:text-sm lg:text-slate-500">Your last 3 big tests (like AIAT) in one report, with the chapters to work on next</p>
+                                <p className="text-gray-700 text-sm md:text-base mt-1 lg:text-sm lg:text-slate-500">Your recent big tests (like AIAT) in one report, with the chapters to work on next</p>
                             </div>
                             <span className="hidden lg:inline text-sm font-medium text-primary shrink-0 group-hover:underline">
                                 Open report
