@@ -17,6 +17,9 @@ import { buildGurukulSessionUrl } from "@/utils/portalLinks";
 import { buildResourceTiles, isMentorshipEnabled, MENTORSHIP_TILE } from "@/config/mentorshipSupport";
 import { isLibraryRouteAllowed } from "@/utils/libraryAccess";
 
+// Matches portal-backend, which opens live class links 15 minutes early.
+const LIVE_CLASS_JOIN_EARLY_MINUTES = 15;
+
 export default function Home() {
   const { loggedIn, userId, groupConfig, isLoading: authLoading } = useAuth();
   const [liveClasses, setLiveClasses] = useState<SessionOccurrence[]>([]);
@@ -334,7 +337,7 @@ export default function Home() {
     const hasSessionNotEnded = isSessionActive(occurrence.end_time ?? session.end_time);
 
     if (data.session && data.session.platform === 'meet') {
-      if (minutesUntilSessionStart <= 5 && hasSessionNotEnded) {
+      if (minutesUntilSessionStart <= LIVE_CLASS_JOIN_EARLY_MINUTES && hasSessionNotEnded) {
         return (
           <Link href={buildGurukulSessionUrl(data.session.session_id)} target="_blank">
             <PrimaryButton className="bg-primary text-white text-sm rounded-md w-14 h-8 mr-4 shadow-md shadow-slate-400 lg:shadow-none lg:w-20 lg:font-medium lg:hover:bg-primary-dark lg:transition-colors">
