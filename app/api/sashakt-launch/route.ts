@@ -48,7 +48,11 @@ export async function GET(request: NextRequest) {
     // be called on every launch and the student keeps the same attempt.
     const launch = await fetch(`${PORTAL_BACKEND_URL.replace(/\/$/, '')}/sashakt/launch`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: {
+            Authorization: `Bearer ${verifiedToken.accessToken}`,
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+        },
         body: JSON.stringify({ user_id: userId, test_link_uuid: testLinkUuid }),
     });
 
